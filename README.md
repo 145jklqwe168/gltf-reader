@@ -3,7 +3,7 @@
 C++ + OpenGL + GLFW + GLAD + Dear ImGui + cgltf，自带一个像视频播放器的界面：
 底部进度条可以点、可以拖，拖到一半停住，再按播放就从那里继续。
 
-打开就能看到一个木箱子的翻盖动画（`box.gltf`，动画名 `animation.model.new`）。
+打开就能看到一个纸箱子的双盖翻开动画（`box.gltf`，动画名 `animation.model.new`，1.5 秒）。
 
 ---
 
@@ -91,6 +91,8 @@ player.exe --anim 1 "model.glb"        直接播第 1 个动画（从 0 开始�
 - 动画：translation / rotation / scale 三种通道，LINEAR、STEP、CUBICSPLINE 插值；旋转用四元数 slerp。
 - 蒙皮：JOINTS_0 / WEIGHTS_0 + inverseBindMatrices，**在 CPU 上**算顶点（老显卡也扛得住，不用 uniform buffer）。
 - 材质双面（`doubleSided`）会被当成双面渲染，避免薄片消失。
+- 贴图可以是外部 png 文件，也可以是内嵌的 `data:image/png;base64,...`（Blockbench、网页导出常见）。
+  小于 128 像素的贴图按最近邻采样，保持像素风不糊。
 
 不支持：变形目标（morph target / 表情）、KHR_ 那些扩展纹理、骨骼超过 4 影响的顶点（多于 4 个权重的只取前 4 个）。
 
@@ -114,7 +116,8 @@ Win7 那批集显（Intel HD 2000/3000 之类）最高只到 OpenGL 3.1，要 3.
 | `src/playbar.h` | 底部播放条，全部用 DrawList 画，不依赖字体 |
 | `src/cgltf_impl.cpp` | cgltf 的实现单元（单头库只在这里实例化一次；**用 C++ 编译**，见下面第一条常见问题） |
 | `third_party/` | GLFW 3.3.9 源码（Win32 子集）、Dear ImGui 1.90.9、glad（GL 2.1 兼容）、cgltf、stb_image |
-| `box.gltf` | 样例：带铰链盖的箱子，动画 `animation.model.new`，2.6 秒开合 |
+| `box.gltf` | 样例：纸箱，两个铰链盖，动画 `animation.model.new`，1.5 秒闭合→翻开→闭合 |
+| `box_simple.gltf` | 样例：更简单的木箱，单盖翻起，动画 `animation.model.new`，2.6 秒 |
 | `skinned.gltf` | 样例：两根骨骼的蒙皮条带，动画 `wave`，用来验证 CPU 蒙皮 |
 | `tools/make_samples.py` | 上面两个样例的生成脚本（Python 3，可选） |
 

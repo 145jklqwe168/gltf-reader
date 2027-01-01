@@ -132,6 +132,39 @@ bool Model::BuildProgram() {
     return true;
 }
 
+// ---------------------------------------------------------------------------
+//  data:image/png;base64,.... texture URIs
+//  Blockbench and most browser oriented exporters inline the image this way,
+//  cgltf keeps it as a string, so it has to be decoded here.
+// ---------------------------------------------------------------------------
+static int Base64Value(char c) {
+    if (c >= 'A' && c <= 'Z') return c - 'A';
+    if (c >= 'a' && c <= 'z') return c - 'a' + 26;
+    if (c >= '0' && c <= '9') return c - '0' + 52;
+    if (c == '+') return 62;
+    if (c == '/') return 63;
+    return -1;
+}
+
+static bool Base64Decode(const char* src, size_t len, std::vector<unsigned char>& out) {
+    out.clear();
+    out.reserve(len * 3 / 4 + 4);
+    int acc = 0, bits = 0;
+    for (size_t i = 0; i < len; ++i) {
+        char c = src[i];
+        if (c == '=') break;
+        int v = Base64Value(c);
+        if (v < 0) continue;             // whitespace / new lines are skipped
+        acc = (acc << 6) | v;
+        bits += 6;
+        if (bits >= 8) {
+            bits -= 8;
+            out.push_back((unsigned char)((acc >> bits) & 0xFF));
+        }
+    }
+    return !out.empty();
+}
+
 unsigned int Model::LoadTexture(const unsigned char* data, size_t size, int) {
     if (!data || size == 0) return 0;
     int w = 0, h = 0, comp = 0;
@@ -142,8 +175,11 @@ unsigned int Model::LoadTexture(const unsigned char* data, size_t size, int) {
     glGenTextures(1, &tex);
     glBindTexture(GL_TEXTURE_2D, tex);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    // small textures are almost always pixel art (16x16 Minecraft style), so
+    // they stay sharp; big ones get bilinear filtering
+    GLint filter = (w <= 128 && h <= 128) ? GL_NEAREST : GL_LINEAR;
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
     stbi_image_free(pixels);
@@ -309,13 +345,21 @@ bool Model::Load(const std::string& path, std::string& error) {
                         const unsigned char* bytes =
                             (const unsigned char*)img.buffer_view->buffer->data + img.buffer_view->offset;
                         prim.texture = LoadTexture(bytes, img.buffer_view->size, 0);
-                    } else if (img.uri && std::strncmp(img.uri, "data:", 5) != 0) {
+                    } else if (img.uri && std::strncmp(img.uri, "data:", 5) == 0) {
+                        // data:image/png;base64,....
+                        const char* comma = std::strchr(img.uri, ',');
+                        if (comma) {
+                            std::vector<unsigned char> raw;
+                            if (Base64Decode(comma + 1, std::strlen(comma + 1), raw))
+                                prim.texture = LoadTexture(&raw[0], raw.size(), 0);
+                        }
+                    } else if (img.uri) {
                         std::string full = DirOf(path) + "/" + img.uri;
                         std::ifstream f(full.c_str(), std::ios::binary);
                         if (f) {
                             std::vector<unsigned char> buf((std::istreambuf_iterator<char>(f)),
                                                             std::istreambuf_iterator<char>());
-                            prim.texture = LoadTexture(&buf[0], buf.size(), 0);
+                            if (!buf.empty()) prim.texture = LoadTexture(&buf[0], buf.size(), 0);
                         }
                     }
                 }
