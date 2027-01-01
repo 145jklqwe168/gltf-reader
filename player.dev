@@ -9,7 +9,7 @@ Libs=
 PrivateResource=
 ResourceIncludes=
 MakeIncludes=
-Compiler=
+Compiler=-std=gnu99
 CppCompiler=-std=c++14
 Linker=-static -lopengl32 -lgdi32 -luser32 -lshell32 -ldinput8 -ldxguid -static-libgcc -static-libstdc++
 IsCpp=1
@@ -52,7 +52,7 @@ OverrideBuildCmd=0
 BuildCmd=
 
 [Unit3]
-FileName=third_party/imgui/imgui.cpp
+FileName=src/cgltf_impl.cpp
 CompileCpp=1
 Folder=
 Compile=1
@@ -62,7 +62,7 @@ OverrideBuildCmd=0
 BuildCmd=
 
 [Unit4]
-FileName=third_party/imgui/imgui_draw.cpp
+FileName=third_party/imgui/imgui.cpp
 CompileCpp=1
 Folder=
 Compile=1
@@ -72,7 +72,7 @@ OverrideBuildCmd=0
 BuildCmd=
 
 [Unit5]
-FileName=third_party/imgui/imgui_tables.cpp
+FileName=third_party/imgui/imgui_draw.cpp
 CompileCpp=1
 Folder=
 Compile=1
@@ -82,7 +82,7 @@ OverrideBuildCmd=0
 BuildCmd=
 
 [Unit6]
-FileName=third_party/imgui/imgui_widgets.cpp
+FileName=third_party/imgui/imgui_tables.cpp
 CompileCpp=1
 Folder=
 Compile=1
@@ -92,7 +92,7 @@ OverrideBuildCmd=0
 BuildCmd=
 
 [Unit7]
-FileName=third_party/imgui/backends/imgui_impl_glfw.cpp
+FileName=third_party/imgui/imgui_widgets.cpp
 CompileCpp=1
 Folder=
 Compile=1
@@ -102,7 +102,7 @@ OverrideBuildCmd=0
 BuildCmd=
 
 [Unit8]
-FileName=third_party/imgui/backends/imgui_impl_opengl2.cpp
+FileName=third_party/imgui/backends/imgui_impl_glfw.cpp
 CompileCpp=1
 Folder=
 Compile=1
@@ -112,8 +112,8 @@ OverrideBuildCmd=0
 BuildCmd=
 
 [Unit9]
-FileName=src/cgltf_impl.c
-CompileCpp=0
+FileName=third_party/imgui/backends/imgui_impl_opengl2.cpp
+CompileCpp=1
 Folder=
 Compile=1
 Link=1

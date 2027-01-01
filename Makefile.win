@@ -4,10 +4,10 @@ CXX = g++
 CC = gcc
 INC = -Ithird_party -Ithird_party/glad -Ithird_party/glfw/include -Ithird_party/glfw/src -Ithird_party/imgui -Ithird_party/imgui/backends -Isrc
 CXXFLAGS = -std=c++14 -O2 $(INC)
-CFLAGS = -O2 $(INC)
+CFLAGS = -std=gnu99 -O2 $(INC)
 LDFLAGS = -static -lopengl32 -lgdi32 -luser32 -lshell32 -ldinput8 -ldxguid -static-libgcc -static-libstdc++
 
-OBJ = main.o src/model.o third_party/imgui/imgui.o third_party/imgui/imgui_draw.o third_party/imgui/imgui_tables.o third_party/imgui/imgui_widgets.o third_party/imgui/backends/imgui_impl_glfw.o third_party/imgui/backends/imgui_impl_opengl2.o src/cgltf_impl.o third_party/glad/gl.o third_party/glfw/src/context.o third_party/glfw/src/init.o third_party/glfw/src/input.o third_party/glfw/src/monitor.o third_party/glfw/src/window.o third_party/glfw/src/vulkan.o third_party/glfw/src/wgl_context.o third_party/glfw/src/egl_context.o third_party/glfw/src/osmesa_context.o third_party/glfw/src/win32_init.o third_party/glfw/src/win32_joystick.o third_party/glfw/src/win32_monitor.o third_party/glfw/src/win32_time.o third_party/glfw/src/win32_thread.o third_party/glfw/src/win32_window.o
+OBJ = main.o src/model.o src/cgltf_impl.o third_party/imgui/imgui.o third_party/imgui/imgui_draw.o third_party/imgui/imgui_tables.o third_party/imgui/imgui_widgets.o third_party/imgui/backends/imgui_impl_glfw.o third_party/imgui/backends/imgui_impl_opengl2.o third_party/glad/gl.o third_party/glfw/src/context.o third_party/glfw/src/init.o third_party/glfw/src/input.o third_party/glfw/src/monitor.o third_party/glfw/src/window.o third_party/glfw/src/vulkan.o third_party/glfw/src/wgl_context.o third_party/glfw/src/egl_context.o third_party/glfw/src/osmesa_context.o third_party/glfw/src/win32_init.o third_party/glfw/src/win32_joystick.o third_party/glfw/src/win32_monitor.o third_party/glfw/src/win32_time.o third_party/glfw/src/win32_thread.o third_party/glfw/src/win32_window.o
 
 all: player.exe
 

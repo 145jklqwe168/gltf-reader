@@ -23,14 +23,16 @@ if defined BIN (
 
 set "INC=-Ithird_party -Ithird_party/glad -Ithird_party/glfw/include -Ithird_party/glfw/src -Ithird_party/imgui -Ithird_party/imgui/backends -Isrc"
 set "CPPFLAGS=-std=c++14 -O2 %INC%"
-set "CFLAGS=-O2 %INC%"
+set "CFLAGS=-std=gnu99 -O2 %INC%"
 if not exist build mkdir build
 
 echo [1/3] C++ sources
-for %%F in (main src/model) do (
-    g++ %CPPFLAGS% -c %%F.cpp -o build/%%~nxF.o
-    if errorlevel 1 goto :fail
-)
+g++ %CPPFLAGS% -c main.cpp -o build/main.o
+if errorlevel 1 goto :fail
+g++ %CPPFLAGS% -c src/model.cpp -o build/model.o
+if errorlevel 1 goto :fail
+g++ %CPPFLAGS% -c src/cgltf_impl.cpp -o build/cgltf_impl.o
+if errorlevel 1 goto :fail
 for %%F in (imgui imgui_draw imgui_tables imgui_widgets) do (
     g++ %CPPFLAGS% -c third_party/imgui/%%F.cpp -o build/%%F.o
     if errorlevel 1 goto :fail
@@ -41,8 +43,6 @@ g++ %CPPFLAGS% -c third_party/imgui/backends/imgui_impl_opengl2.cpp -o build/img
 if errorlevel 1 goto :fail
 
 echo [2/3] C sources
-gcc %CFLAGS% -c src/cgltf_impl.c -o build/cgltf_impl.o
-if errorlevel 1 goto :fail
 gcc %CFLAGS% -c third_party/glad/gl.c -o build/glad.o
 if errorlevel 1 goto :fail
 for %%F in (context init input monitor window vulkan wgl_context egl_context osmesa_context win32_init win32_joystick win32_monitor win32_time win32_thread win32_window) do (

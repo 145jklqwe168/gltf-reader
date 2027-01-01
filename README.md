@@ -1,4 +1,4 @@
-﻿# player —— glTF / GLB 动画播放器（Win7 可用）
+﻿﻿# player —— glTF / GLB 动画播放器（Win7 可用）
 
 C++ + OpenGL + GLFW + GLAD + Dear ImGui + cgltf，自带一个像视频播放器的界面：
 底部进度条可以点、可以拖，拖到一半停住，再按播放就从那里继续。
@@ -19,6 +19,7 @@ C++ + OpenGL + GLFW + GLAD + Dear ImGui + cgltf，自带一个像视频播放器
 |---|---|
 | 包含目录 | `third_party;third_party/glad;third_party/glfw/include;third_party/glfw/src;third_party/imgui;third_party/imgui/backends;src` |
 | C++ 参数 | `-std=c++14` |
+| C 参数 | `-std=gnu99` |
 | 链接参数 | `-static -lopengl32 -lgdi32 -luser32 -lshell32 -ldinput8 -ldxguid -static-libgcc -static-libstdc++` |
 
 如果你在 Dev-C++ 里新建工程自己加文件，**这几个链接库一个都不能少**：
@@ -55,7 +56,7 @@ g++ -std=c++14 -O2 -Ithird_party -Ithird_party/glad -Ithird_party/glfw/include ^
     -o player.exe -static -lopengl32 -lgdi32 -luser32 -lshell32 -ldinput8 -ldxguid
 ```
 
-（`.c` 文件一定要用 `gcc` 或 `-x c` 编译，否则 cgltf 会被当成 C++ 编。）
+（glad / GLFW 的 `.c` 用 `gcc -std=gnu99` 编译；`cgltf_impl.cpp` 是 C++ 单元，跟着 g++ 走。）
 
 ---
 
@@ -111,13 +112,20 @@ Win7 那批集显（Intel HD 2000/3000 之类）最高只到 OpenGL 3.1，要 3.
 | `src/camera.h` | 轨道相机 |
 | `src/timeline.h` | 播放状态机（播放/暂停/跳转/循环），和界面无关，方便单测 |
 | `src/playbar.h` | 底部播放条，全部用 DrawList 画，不依赖字体 |
-| `src/cgltf_impl.c` | cgltf 的实现单元（单头库只在这里实例化一次） |
+| `src/cgltf_impl.cpp` | cgltf 的实现单元（单头库只在这里实例化一次；**用 C++ 编译**，见下面第一条常见问题） |
 | `third_party/` | GLFW 3.3.9 源码（Win32 子集）、Dear ImGui 1.90.9、glad（GL 2.1 兼容）、cgltf、stb_image |
 | `box.gltf` | 样例：带铰链盖的箱子，动画 `animation.model.new`，2.6 秒开合 |
 | `skinned.gltf` | 样例：两根骨骼的蒙皮条带，动画 `wave`，用来验证 CPU 蒙皮 |
 | `tools/make_samples.py` | 上面两个样例的生成脚本（Python 3，可选） |
 
 ## 九、常见问题
+
+**编译报 `[Error] 'for' loop initial declarations are only allowed in C99 or C11 mode`（cgltf.h 里那一堆 `for (cgltf_size i = 0; ...)`）**
+Dev-C++ 5.11 自带的 TDM-GCC 默认按 **C89** 编 `.c` 文件，而 cgltf 是 C99 写的。
+本包已经修好了：cgltf 的实现单元改名 `src/cgltf_impl.cpp`，交给 g++ 按 `-std=c++14` 编，工程里 C 文件另外加了 `-std=gnu99`。
+如果你手上是旧包，两种改法任选：
+1. 用新包（重新解压覆盖）；
+2. 手动：把 `src/cgltf_impl.c` 改名成 `src/cgltf_impl.cpp`，Dev-C++ 里右键该文件 → 属性 → 勾上「当作 C++ 编译」；或者在「工具 → 编译选项 → 编译器」的「编译时加入以下命令」里填 `-std=gnu99`。
 
 **编译报 `undefined reference to glXxx`**：没链接 `-lopengl32`，或者没把 `third_party/glad/gl.c` 加进工程。
 
