@@ -27,9 +27,11 @@
 
 #pragma once
 
-#if defined(_GLFW_USE_CONFIG_H)
- #include "glfw_config.h"
-#endif
+// Altered for this project: include our hand written config header always.
+// Upstream only includes it when CMake defines _GLFW_USE_CONFIG_H, which leaves
+// plain Dev-C++ / mingw32-make builds with no platform selected at all
+// ("No supported window creation API selected").
+#include "glfw_config.h"
 
 #if defined(GLFW_INCLUDE_GLCOREARB) || \
     defined(GLFW_INCLUDE_ES1)       || \

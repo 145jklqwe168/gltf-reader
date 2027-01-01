@@ -127,6 +127,14 @@ Dev-C++ 5.11 自带的 TDM-GCC 默认按 **C89** 编 `.c` 文件，而 cgltf 是
 1. 用新包（重新解压覆盖）；
 2. 手动：把 `src/cgltf_impl.c` 改名成 `src/cgltf_impl.cpp`，Dev-C++ 里右键该文件 → 属性 → 勾上「当作 C++ 编译」；或者在「工具 → 编译选项 → 编译器」的「编译时加入以下命令」里填 `-std=gnu99`。
 
+**编译报 `#error "No supported window creation API selected"`（GLFW 的 internal.h 里）**
+GLFW 官方只在自己 CMake 构建时才把 `glfw_config.h` 包含进来（靠 `_GLFW_USE_CONFIG_H` 宏），
+用 Dev-C++ 或 mingw32-make 直接编源码时这个宏不存在，于是「没有选择平台」。
+本包已修好：`third_party/glfw/src/internal.h` 改成无条件包含 `glfw_config.h`，而 `glfw_config.h` 里写死了 `#define _GLFW_WIN32`。
+如果你手上是旧包，手动两种改法：
+1. 重新下新包覆盖；
+2. 或者给 GLFW 那几个 `.c` 加编译宏 `-D_GLFW_WIN32`（等价于 `-D_GLFW_USE_CONFIG_H`）：Dev-C++ 里在「工程 → 工程属性 → 编译器」的 C 参数里加，`build.bat` / `Makefile.win` 里加到 `CFLAGS`。
+
 **编译报 `undefined reference to glXxx`**：没链接 `-lopengl32`，或者没把 `third_party/glad/gl.c` 加进工程。
 
 **编译报 `cannot find -ldinput8`**：Dev-C++ 装的是 32 位版但用的是 64 位库，或反过来；换成对应的 MinGW 版本。
